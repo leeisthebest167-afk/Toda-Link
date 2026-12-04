@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#121212">
+<title>TODA Link</title>
+<style>
+:root{color-scheme:dark;--bg:#121212;--card:#1e1e1e;--ink:#f6f1ea;--mute:#ada69d;--line:#383430;--blue:#ff7a00;--amber:#33240f;--amberline:#ff9a2e;--ok:#1d3a28;--bad:#4a1f1f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;min-height:100vh;overscroll-behavior-y:none}
+.screen{display:none;max-width:1000px;margin:auto;min-height:100vh;opacity:0;transform:translateY(8px);transition:opacity .22s,transform .22s;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 16px)}
+.screen.on{display:block}.screen.in{opacity:1;transform:none}
+#home.on{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+#home h1{margin:0;font-size:34px}#home p{margin:0 0 8px;color:var(--mute)}
+.role{width:min(420px,100%);min-height:78px;border:0;border-radius:20px;background:var(--blue);color:#111;font:inherit;font-size:21px;font-weight:700;touch-action:manipulation;transition:transform .12s}
+.role small{display:block;font-size:13px;font-weight:500;opacity:.85}.role.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.role.hero{min-height:104px;font-size:25px;box-shadow:0 10px 30px rgba(255,122,0,.28)}.logo{filter:drop-shadow(0 8px 20px rgba(255,122,0,.35))}#home h1 span{color:var(--blue)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.chip{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--mute)}
+.duo{display:flex;gap:12px;width:min(420px,100%)}.duo .role{width:auto;flex:1;min-height:72px;font-size:18px}
+.role:active,.btn:active{transform:scale(.97)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.top h1{margin:0;font-size:24px;flex:1}
+.back{border:0;background:none;color:var(--blue);font:inherit;font-size:17px;min-height:44px;padding:0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}.card h2{margin:0 0 10px;font-size:18px}.mute{color:var(--mute)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px}
+.next{background:var(--amber);border:2px solid var(--amberline);font-weight:700}
+.bar,.acts{display:flex;gap:8px;flex-wrap:wrap}.bar{margin-top:8px}
+input,select{font:inherit;font-size:16px;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:1;min-width:110px;width:100%}.bar input{width:auto}
+.btn{min-height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--blue);color:#111;font:inherit;font-weight:600;touch-action:manipulation;transition:transform .12s}
+.btn.alt{background:var(--card);color:var(--blue);border:2px solid var(--blue)}.btn.wide{width:100%;min-height:60px;font-size:19px}.btn.sm{min-height:40px;padding:0 12px;font-size:15px}
+.big{font-size:32px;font-weight:800;margin:6px 0}.hero{text-align:center;padding:24px 16px}
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.slot{border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font-size:12px;min-height:54px;word-break:break-all}.slot small{display:block;color:var(--mute)}.slot.fill{background:var(--amber)}.slot.fr{outline:3px solid var(--amberline)}
+.hb{font-size:14px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.rcpt{font:14px monospace;text-align:center;border:1px dashed var(--mute);border-radius:10px;padding:14px;margin-bottom:10px}
+#msg{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 8px);z-index:9;padding:12px 14px;border-radius:14px;background:var(--ok);box-shadow:0 4px 18px rgba(0,0,0,.2);opacity:0;pointer-events:none;transform:translateY(-12px);transition:opacity .2s,transform .2s;max-width:600px;margin:auto}
+#msg.show{opacity:1;transform:none}#msg.bad{background:var(--bad)}
+#printarea{display:none}table{border-collapse:collapse;width:100%;margin-bottom:12px}td,th{border:1px solid #888;padding:6px 8px;text-align:left;font-size:14px}
+@media print{body>*:not(#printarea){display:none!important}#printarea{display:block;color:#000;background:#fff}.rcpt{border:0;width:54mm;margin:0 auto;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="msg" role="status"></div>
+<noscript><p style="padding:16px">JavaScript is off, so the buttons cannot work.</p></noscript>
+
+<div id="home" class="screen">
+<svg class="logo" viewBox="0 0 120 120" width="104" height="104" role="img" aria-label="TODA Link logo"><rect width="120" height="120" rx="28" fill="#ff7a00"/><g fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="80" r="12"/><circle cx="62" cy="80" r="12"/><circle cx="98" cy="80" r="10"/><path d="M28 80 L40 56 H54 L62 80"/><path d="M40 56 L36 44 H28"/><path d="M62 68 H78"/><path d="M78 80 H108 V60 Q108 48 96 48 H86 Q78 48 78 60 Z"/></g></svg>
+<h1>TODA <span>Link</span></h1><p>Fair turns. Fast rides. Every trip on record.</p>
+<button class="role hero" onclick="go('passenger')">Request a tricycle<small>One tap. Your driver is picked fairly and you get a trip receipt.</small></button>
+<div class="chips"><span class="chip">Fair queue</span><span class="chip">Trip receipt</span><span class="chip">Lost-item help</span></div>
+<div class="duo"><button class="role alt" onclick="$('pinbox').style.display='block'">Operator<small>Admin</small></button><button class="role alt" onclick="go('driver')">Driver<small>Optional</small></button></div>
+<div id="pinbox" style="display:none;width:min(420px,100%)"><div class="bar"><input id="pin" type="password" inputmode="numeric" placeholder="Operator PIN"><button class="btn" onclick="opLogin()">Enter</button></div></div>
+</div>
+
+<div id="operator" class="screen">
+<div class="top"><button class="back" onclick="home()">&#8249; Roles</button><h1>Operator</h1></div>
+<div class="grid"><div>
+<div class="card"><h2>Driver queue</h2><div id="queue"></div>
+<div class="bar"><input id="did" placeholder="Driver ID (DR-001)" autocapitalize="characters"><input id="dbody" placeholder="Body number"><button class="btn" onclick="addDriver()">Add / return</button></div></div>
+<div class="card"><h2>Passenger requests</h2><div id="reqs"></div></div>
+<div class="card"><h2>Walk-in dispatch</h2><button class="btn wide" onclick="walkin()">Dispatch next driver</button><div id="walk"></div></div>
+<div class="card" id="rc" style="display:none"><h2>Trip receipt</h2><div id="rcbody"></div></div>
+</div><div>
+<div class="card"><h2>Find a trip</h2><div class="bar" style="margin-top:0"><input id="fid" placeholder="TR-2026-0042" autocapitalize="characters"><button class="btn" onclick="findTrip()">Find</button></div></div>
+<div class="card"><h2>Lost items and incidents</h2><select id="lkind"><option>Lost item</option><option>Incident</option></select><div class="bar"><input id="ltrip" placeholder="Trip number" autocapitalize="characters"><input id="litem" placeholder="Item or what happened"><button class="btn" onclick="addLost()">Save</button></div><div id="lost" style="margin-top:10px"></div></div>
+<div class="card"><h2>Recent trips</h2><div id="recent"></div></div>
+<div class="card"><h2>Daily report</h2><button class="btn alt wide" style="min-height:52px" onclick="go('report')">Generate daily report</button></div>
+<div class="card"><h2>Receipt printer</h2><p id="pstat" class="mute" style="margin-top:0"></p><div class="acts"><button id="bBT" class="btn alt sm" onclick="connectBT()">Bluetooth</button><button id="bUSB" class="btn alt sm" onclick="connectUSB()">USB</button><button id="bSer" class="btn alt sm" onclick="connectSerial()">Serial / paired COM</button><button class="btn sm" onclick="testPrint()">Test print</button></div><label style="display:block;margin-top:10px"><input type="checkbox" id="auto" style="width:auto;min-height:0" onchange="S.auto=this.checked;commit()"> Print automatically when a printer is connected</label><p id="pnote" class="mute" style="font-size:13px">This browser cannot connect to printers directly. Use Print receipt, which prints to any printer set up on this device (USB, paired Bluetooth, or AirPrint). For direct printing, open the app in Chrome or Edge.</p></div>
+<div class="card"><h2>Settings and data</h2><div class="bar" style="margin-top:0"><input id="sname" placeholder="Terminal name"><button class="btn sm" onclick="saveName()">Save name</button></div><div class="bar"><input id="npin" type="password" inputmode="numeric" placeholder="New PIN (4 to 8 digits)"><button class="btn sm" onclick="savePin()">Change PIN</button></div><div class="bar"><button class="btn alt sm" onclick="backup()">Backup</button><button class="btn alt sm" onclick="restore()">Restore</button><button id="rst" class="btn alt sm" onclick="resetAll()">Clear all data</button></div><input id="rfile" type="file" accept=".json,application/json" style="margin-top:8px;padding-top:10px"><textarea id="bk" style="display:none;width:100%;height:90px;margin-top:8px" placeholder="Backup text"></textarea></div>
+<div class="card"><h2>Data structures (live)</h2><div id="ds"></div><p class="mute" style="font-size:13px">Hash function: sum of the key's character codes, mod 11. Chaining handles collisions.</p></div>
+</div></div></div>
+
+<div id="passenger" class="screen">
+<div class="top"><button class="back" onclick="home()">&#8249; Roles</button><h1>Passenger</h1></div>
+<div id="paxForm" class="card hero"><h2>Need a tricycle?</h2><p class="mute">Tap the button and wait at the terminal.</p><input id="pname" placeholder="Your name (optional)" style="margin-bottom:12px"><button class="btn wide" onclick="requestRide()">Request a tricycle</button></div>
+<div id="paxStatus" class="card hero" style="display:none"></div>
+<div class="card"><h2>Left something behind or had a problem?</h2><select id="pkind"><option>Lost item</option><option>Incident</option></select><div class="bar"><input id="ptrip" placeholder="Your trip number" autocapitalize="characters"><input id="pitem" placeholder="Item or what happened"><button class="btn" onclick="paxLost()">Report</button></div></div></div>
+
+<div id="driver" class="screen">
+<div class="top"><button class="back" onclick="home()">&#8249; Roles</button><h1>Driver</h1></div>
+<div class="card"><h2>Who are you?</h2><select id="dsel" onchange="render()"></select></div><div id="drvInfo"></div></div>
+
+<div id="report" class="screen">
+<div class="top"><button class="back" onclick="go('operator')">&#8249; Operator</button><h1>Daily report</h1></div>
+<div class="card"><div class="bar" style="margin-top:0"><input id="rdate" type="date" onchange="render()"><button class="btn" onclick="printHTML(reportHTML($('rdate').value))">Print report</button></div></div>
+<div class="card" id="repbody"></div></div>
+<div id="printarea"></div>
+
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const PIN="1234";
+class CircularQueue{constructor(c){this.items=Array(c).fill(null);this.c=c;this.front=0;this.size=0}
+enq(x){if(this.size==this.c)return false;this.items[(this.front+this.size)%this.c]=x;this.size++;return true}
+deq(){const x=this.items[this.front];this.items[this.front]=null;this.front=(this.front+1)%this.c;this.size--;return x}
+peek(){return this.size?this.items[this.front]:null}
+list(){return Array.from({length:this.size},(_,i)=>this.items[(this.front+i)%this.c])}}
+class HashTable{constructor(n=11){this.n=n;this.b=Array.from({length:n},()=>[])}
+h(k){let s=0;for(const ch of k)s+=ch.charCodeAt(0);return s%this.n}
+put(k,v){this.b[this.h(k)].push([k,v])}
+get(k){const r=this.b[this.h(k)].find(e=>e[0]===k);return r?r[1]:null}}
+let S={drivers:{},cq:null,trips:[],lost:[],reqs:[],n:{trip:41,req:0},v:0},Q,HT,role=null,dbDoc=null,mt,lastTrip=null;
+const D=id=>S.drivers[id],today=()=>new Date().toLocaleDateString("en-CA"),clock=()=>new Date().toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"});
+const inQ=id=>Q.list().includes(id),skipOff=()=>{while(Q.size&&!D(Q.peek()).on)Q.deq()};
+function autoAssign(){for(const r of S.reqs){if(r.st!="Waiting")continue;skipOff();if(!Q.size)break;const f=Q.peek();if(S.reqs.some(x=>x.st=="Assigned"&&x.driver==f))break;r.st="Assigned";r.driver=f}}
+function build(){Q=new CircularQueue(6);if(S.cq){Object.assign(Q,S.cq);Q.c=Q.items.length}HT=new HashTable();S.trips.forEach(t=>HT.put(t.trip,t))}
+function commit(){autoAssign();S.cq={items:Q.items,front:Q.front,size:Q.size};S.v=Date.now();try{localStorage.setItem("toda",JSON.stringify(S))}catch(e){}
+if(dbDoc)dbDoc.set({json:JSON.stringify(S),v:S.v}).catch(()=>{});render()}
+function say(t,bad){const m=$("msg");m.textContent=t;m.className="show"+(bad?" bad":"");clearTimeout(mt);mt=setTimeout(()=>m.className="",3500)}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on","in"));const e=$(id);e.classList.add("on");requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add("in")));scrollTo(0,0)}
+function go(r){role=r;show(r);render()}
+function home(){role=null;show("home")}
+function opLogin(){if($("pin").value===(S.pin||PIN)){$("pin").value="";$("pinbox").style.display="none";go("operator")}else say("Wrong PIN",true)}
+function printHTML(h,k){let st=$("pgstyle");if(!st){st=document.createElement("style");st.id="pgstyle";document.head.appendChild(st)}st.textContent=k=="r"?"@page{size:58mm auto;margin:2mm}":"@page{size:auto;margin:12mm}";$("printarea").innerHTML=h;window.print()}
+
+/* ---- operator actions ---- */
+function addDriver(){const id=$("did").value.trim().toUpperCase(),body=$("dbody").value.trim().toUpperCase();
+if(!/^[A-Z0-9-]{1,12}$/.test(id))return say("Driver ID: letters, numbers, dash only",1);
+if(D(id)){D(id).on=true;if(inQ(id)){commit();return say(id+" is already in the queue")}
+if(Q.size==Q.c)return say("Queue is full",1);Q.enq(id);commit();return say(id+" is back at the rear")}
+if(!/^[A-Z0-9-]{1,10}$/.test(body))return say("Enter the body number",1);
+if(Q.size==Q.c)return say("Queue is full",1);
+S.drivers[id]={body,on:true};Q.enq(id);$("did").value=$("dbody").value="";commit();say(id+" joined the queue")}
+function toggleDuty(id){D(id).on=!D(id).on;commit();say(id+(D(id).on?" is on duty":" is off duty (skipped at the front)"))}
+function assign(rid){const r=S.reqs.find(x=>x.id==rid);if(!r||r.st!="Waiting")return;skipOff();
+if(!Q.size){commit();return say("No available drivers",1)}
+const f=Q.peek();if(S.reqs.some(x=>x.st=="Assigned"&&x.driver==f))return say(f+" already has a passenger. Confirm or cancel it first",1);
+r.st="Assigned";r.driver=f;commit();say(f+" assigned to "+rid)}
+function mkTrip(rid){skipOff();if(!Q.size){commit();return say("No available drivers",1)}
+const f=Q.peek(),r=rid&&S.reqs.find(x=>x.id==rid);if(rid&&(!r||r.st!="Assigned"||r.driver!=f))return say("Assign a driver again",1);
+Q.deq();S.n.trip++;const t={trip:"TR-"+new Date().getFullYear()+"-"+String(S.n.trip).padStart(4,"0"),driver:f,body:D(f).body,date:today(),time:clock(),st:"Active"};
+S.trips.push(t);HT.put(t.trip,t);if(r){r.st="Boarded";r.trip=t.trip}lastTrip=t.trip;$("walk").innerHTML="";commit();say("Trip "+t.trip+" created");if(S.auto&&PR)printReceipt(t.trip)}
+function walkin(){skipOff();if(!Q.size){commit();return say("No available drivers",1)}const f=Q.peek();
+$("walk").innerHTML=`<p>Next driver: <b>${esc(f)}</b> (body ${esc(D(f).body)}). Is the passenger boarding?</p><div class="bar"><button class="btn" onclick="mkTrip(null)">Yes, boarding</button><button class="btn alt" onclick="$('walk').innerHTML=''">No, wait</button></div>`;commit()}
+function cancelReq(id){const r=S.reqs.find(x=>x.id==id);if(r&&(r.st=="Waiting"||r.st=="Assigned")){r.st="Cancelled";r.driver=null;commit();say(id+" cancelled")}}
+function cancelTrip(tid){const t=HT.get(tid);if(!t||t.st!="Active")return say("No active trip with that number",1);t.st="Cancelled";if(Q.size<Q.c&&!inQ(t.driver))Q.enq(t.driver);commit();say(tid+" cancelled. "+t.driver+" rejoined at the rear")}
+function findTrip(){const tid=$("fid").value.trim().toUpperCase(),t=HT.get(tid);if(!t)return say("No matching trip found",1);lastTrip=tid;say(`${t.trip}: ${t.driver}, body ${t.body}, ${t.date} ${t.time}, ${t.st}`);render()}
+function addLost(){const kind=$("lkind").value,tid=$("ltrip").value.trim().toUpperCase(),it=$("litem").value.replace(/[<>&"']/g,"").trim().slice(0,80),t=HT.get(tid);
+if(!it)return say("Enter the details",1);if(tid&&!t||!tid&&kind=="Lost item")return say("No matching trip found",1);
+S.lost.push({id:Date.now(),kind,trip:tid||"-",item:it,date:today(),st:kind=="Incident"?"Open":"Pending"});$("litem").value="";commit();say(t?`Saved. Contact Driver ${t.driver}, body no. ${t.body}`:"Incident saved")}
+function nextLost(id){const l=S.lost.find(x=>x.id==id);l.st=l.kind=="Incident"?"Resolved":l.st=="Pending"?"Found":"Returned";commit()}
+
+/* ---- passenger / driver ---- */
+const myReq=()=>{try{return localStorage.getItem("toda_req")}catch(e){return null}};
+let cdEnd=0,cdFor="";setInterval(()=>{if(role!="passenger"||!cdEnd)return;const left=Math.max(0,Math.ceil((cdEnd-Date.now())/1000)),e=$("cd");if(e)e.textContent=left;if(left<=0){cdEnd=0;if(myReq()==cdFor)newReq()}},500);
+function requestRide(){const name=$("pname").value.replace(/[^A-Za-z0-9 .'-]/g,"").trim().slice(0,30)||"Passenger";S.n.req++;
+const id="PR-"+String(S.n.req).padStart(3,"0");S.reqs.push({id,name,st:"Waiting",driver:null,trip:null,time:clock()});try{localStorage.setItem("toda_req",id)}catch(e){}commit()}
+function cancelMine(){cancelReq(myReq())}
+function paxLost(){const n=S.lost.length;$("lkind").value=$("pkind").value;$("ltrip").value=$("ptrip").value;$("litem").value=$("pitem").value;addLost();if(S.lost.length>n)$("ptrip").value=$("pitem").value=""}
+function newReq(){cdEnd=0;try{localStorage.removeItem("toda_req")}catch(e){}render()}
+function drvJoin(){const id=$("dsel").value;if(inQ(id))return say("Already in the queue");if(Q.size==Q.c)return say("Queue is full",1);D(id).on=true;Q.enq(id);commit();say("You joined the queue at the rear")}
+function drvDone(){const id=$("dsel").value;S.trips.forEach(t=>{if(t.driver==id&&t.st=="Active")t.st="Completed"});D(id).on=true;if(!inQ(id)&&Q.size<Q.c)Q.enq(id);commit();say("Welcome back. You are at the rear of the queue")}
+
+/* ---- printer: direct ESC/POS over Bluetooth, USB or serial; browser print is the fallback ---- */
+let PR=null;const ASC=s=>String(s).replace(/[^\x20-\x7E]/g,""),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function escpos(t){const L=[],add=(...a)=>a.forEach(x=>L.push(x)),txt=s=>new TextEncoder().encode(ASC(s)+"\n").forEach(b=>L.push(b));
+add(0x1b,0x40,0x1b,0x61,1,0x1b,0x45,1);txt(S.name||"TODA LINK");add(0x1b,0x45,0);txt("TODA LINK trip receipt");txt("--------------------------------");txt("TRIP REFERENCE");add(0x1d,0x21,0x11);txt(t.trip);add(0x1d,0x21,0);txt("Driver: "+t.driver);txt("Body no.: "+t.body);txt(t.date+" "+t.time);txt("--------------------------------");txt("Keep this receipt for lost items.");add(0x0a,0x0a,0x0a,0x1d,0x56,0x42,0x00);return new Uint8Array(L)}
+function pui(){$("pstat").textContent=PR?`Connected: ${PR.type} (${PR.name})`:"No printer connected. Browser print will be used.";$("bBT").style.display=navigator.bluetooth?"":"none";$("bUSB").style.display=navigator.usb?"":"none";$("bSer").style.display=navigator.serial?"":"none";$("pnote").style.display=navigator.bluetooth||navigator.usb||navigator.serial?"none":"block";$("auto").checked=!!S.auto;if(document.activeElement!==$("sname"))$("sname").value=S.name||""}
+async function connectBT(){try{const SV=["000018f0-0000-1000-8000-00805f9b34fb","0000ff00-0000-1000-8000-00805f9b34fb","0000ffe0-0000-1000-8000-00805f9b34fb","e7810a71-73ae-499d-8c15-faa9aef0c3f2","49535343-fe7d-4ae5-8fa9-9fafd205e455"];
+const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SV}),srv=await dev.gatt.connect();let ch=null;
+for(const s of await srv.getPrimaryServices()){for(const c of await s.getCharacteristics()){if(c.properties.write||c.properties.writeWithoutResponse){ch=c;break}}if(ch)break}
+if(!ch)throw new Error("no writable channel on this device (it may be a classic Bluetooth printer: pair it in system settings and use Print receipt)");
+PR={type:"Bluetooth",name:dev.name||"printer",write:async b=>{for(let i=0;i<b.length;i+=20){const p=b.slice(i,i+20);ch.properties.writeWithoutResponse?await ch.writeValueWithoutResponse(p):await ch.writeValue(p);await sleep(15)}}};
+dev.addEventListener("gattserverdisconnected",()=>{PR=null;pui()});pui();say("Connected to "+PR.name)}catch(e){say("Bluetooth: "+(e.message||e),1)}}
+async function connectUSB(){try{const dev=await navigator.usb.requestDevice({filters:[{classCode:7}]});await dev.open();if(!dev.configuration)await dev.selectConfiguration(1);let ifc=null,ep=null;
+for(const i of dev.configuration.interfaces){const a=i.alternates.find(x=>x.interfaceClass==7);const e=a&&a.endpoints.find(x=>x.direction=="out");if(e){ifc=i;ep=e;break}}
+if(!ep)throw new Error("no printer interface found");await dev.claimInterface(ifc.interfaceNumber);
+PR={type:"USB",name:dev.productName||"USB printer",write:b=>dev.transferOut(ep.endpointNumber,b)};pui();say("Connected to "+PR.name)}catch(e){say("USB: "+(e.message||e),1)}}
+async function connectSerial(){try{const port=await navigator.serial.requestPort();await port.open({baudRate:9600});const w=port.writable.getWriter();PR={type:"Serial",name:"COM port",write:b=>w.write(b)};pui();say("Connected to the COM port")}catch(e){say("Serial: "+(e.message||e),1)}}
+async function printReceipt(id){const t=HT.get(id);if(!t)return;if(PR){try{await PR.write(escpos(t));return say("Receipt sent to "+PR.name)}catch(e){say("Printer error: "+(e.message||e)+". Using browser print.",1)}}printHTML(receiptHTML(t),"r")}
+function testPrint(){const t={trip:"TR-TEST-0000",driver:"DR-000",body:"0000",date:today(),time:clock()};if(PR)PR.write(escpos(t)).then(()=>say("Test sent to "+PR.name)).catch(e=>say("Printer error: "+(e.message||e),1));else printHTML(receiptHTML(t),"r")}
+/* ---- settings and data ---- */
+function saveName(){S.name=ASC($("sname").value).trim().slice(0,30);commit();say("Terminal name saved")}
+function savePin(){const p=$("npin").value.trim();if(!/^\d{4,8}$/.test(p))return say("PIN must be 4 to 8 digits",1);S.pin=p;$("npin").value="";commit();say("PIN changed")}
+async function backup(){const j=JSON.stringify(S);try{const d=await claude.use("downloads");if(d){await d.save({filename:"toda-link-backup-"+today()+".json",data:j});return say("Backup saved")}}catch(e){}$("bk").value=j;$("bk").style.display="block";say("Copy the text in the box and keep it safe")}
+function restore(){const f=$("rfile").files[0],ap=t=>{try{const o=JSON.parse(t);if(!o.drivers||!o.trips)throw 0;S=o;build();commit();say("Backup restored")}catch(e){say("That is not a valid backup",1)}};
+if(f){const r=new FileReader();r.onload=()=>ap(r.result);r.readAsText(f)}else if($("bk").value.trim())ap($("bk").value);else say("Choose a backup file, or paste it in the box",1)}
+let rt=0;function resetAll(){const b=$("rst");if(!rt){b.textContent="Tap again to confirm";rt=setTimeout(()=>{rt=0;b.textContent="Clear all data"},4000);return}clearTimeout(rt);rt=0;b.textContent="Clear all data";
+S={drivers:{},cq:null,trips:[],lost:[],reqs:[],n:{trip:41,req:0},v:0,pin:S.pin,name:S.name};lastTrip=null;try{localStorage.removeItem("toda_req")}catch(e){}build();commit();say("All data cleared")}
+/* ---- render ---- */
+function receiptHTML(t){return `<div class="rcpt"><b>TODA LINK</b><br>${esc(S.name||"Barangay Tricycle Terminal")}<hr>TRIP REFERENCE<br><b style="font-size:20px">${esc(t.trip)}</b><br>Driver: ${esc(t.driver)}<br>Body no.: ${esc(t.body)}<br>${esc(t.date)} ${esc(t.time)}<hr>Keep this receipt for lost items.</div>`}
+function reportHTML(day){const ts=S.trips.filter(t=>t.date==day),ls=S.lost.filter(l=>dayOf(l)==day),c=s=>ts.filter(t=>t.st==s).length;
+return `<h2>TODA Link: Daily Report</h2><p>${esc(S.name||"Barangay Tricycle Terminal")}<br>Date: ${esc(day)}</p><h3>Trips</h3><table><tr><th>Trip</th><th>Driver</th><th>Body</th><th>Time</th><th>Status</th></tr>${ts.map(t=>`<tr><td>${esc(t.trip)}</td><td>${esc(t.driver)}</td><td>${esc(t.body)}</td><td>${esc(t.time)}</td><td>${t.st}</td></tr>`).join("")||"<tr><td colspan=5>No trips on this date.</td></tr>"}</table><h3>Lost items and incidents</h3><table><tr><th>Type</th><th>Trip</th><th>Details</th><th>Status</th></tr>${ls.map(l=>`<tr><td>${esc(l.kind||"Lost item")}</td><td>${esc(l.trip)}</td><td>${esc(l.item)}</td><td>${l.st}</td></tr>`).join("")||"<tr><td colspan=4>None.</td></tr>"}</table><h3>Summary</h3><p>Total trips: ${ts.length} | Active: ${c("Active")} | Completed: ${c("Completed")} | Cancelled: ${c("Cancelled")} | Drivers who worked: ${new Set(ts.map(t=>t.driver)).size}</p><p>Prepared by: ____________________ &nbsp; Received by: ____________________</p>`}
+const empty=t=>`<p class="mute">${t}</p>`,dayOf=l=>l.date||(HT.get(l.trip)||{}).date;
+function rOp(){
+$("queue").innerHTML=Q.size?Q.list().map((id,i)=>`<div class="row ${i?"":"next"}"><span>${i?"":"NEXT "}${esc(id)}${D(id).on?"":" (off duty)"}<br><small>body ${esc(D(id).body)}</small></span><button class="btn alt sm" onclick="toggleDuty('${id}')">${D(id).on?"Off duty":"On duty"}</button></div>`).join(""):empty("Queue is empty.");
+const rq=S.reqs.filter(r=>r.st=="Waiting"||r.st=="Assigned");
+$("reqs").innerHTML=rq.length?rq.map(r=>`<div class="row"><div><b>${r.id}</b> ${esc(r.name)}<br><small>${r.st=="Assigned"?"Driver "+esc(r.driver)+" (body "+esc(D(r.driver).body)+") is coming":"Waiting since "+esc(r.time)}</small></div><div class="acts">${r.st=="Waiting"?`<button class="btn sm" onclick="assign('${r.id}')">Assign driver</button>`:`<button class="btn sm" onclick="mkTrip('${r.id}')">Boarded</button>`}<button class="btn alt sm" onclick="cancelReq('${r.id}')">Cancel</button></div></div>`).join(""):empty("No passenger requests.");
+$("recent").innerHTML=S.trips.slice(-6).reverse().map(t=>`<div class="row"><span>${esc(t.trip)}<br><small>${esc(t.driver)} | ${esc(t.time)} | ${t.st}</small></span>${t.st=="Active"?`<button class="btn alt sm" onclick="cancelTrip('${t.trip}')">Cancel</button>`:""}</div>`).join("")||empty("No trips yet.");
+$("lost").innerHTML=S.lost.slice(-5).reverse().map(l=>`<div class="row"><span>${esc(l.kind||"Lost item")}: ${esc(l.item)}<br><small>${esc(l.trip)} | ${l.st}</small></span>${l.st=="Returned"||l.st=="Resolved"?"":`<button class="btn alt sm" onclick="nextLost(${l.id})">Mark ${l.kind=="Incident"?"resolved":l.st=="Pending"?"found":"returned"}</button>`}</div>`).join("")||empty("No reports yet.");
+const t=lastTrip&&HT.get(lastTrip);$("rc").style.display=t?"block":"none";
+if(t)$("rcbody").innerHTML=receiptHTML(t)+`<button class="btn wide" onclick="printReceipt('${t.trip}')">Print receipt</button>`;
+const rear=(Q.front+Q.size)%Q.c;
+$("ds").innerHTML=`<p class="mute" style="margin:0 0 6px">Circular queue: front = ${Q.front}, next free slot = ${rear}, size = ${Q.size}/${Q.c}</p><div class="slots">${Q.items.map((x,i)=>`<div class="slot ${x?"fill":""} ${i==Q.front&&Q.size?"fr":""}"><small>${i}</small>${x?esc(x):"&nbsp;"}</div>`).join("")}</div><p class="mute" style="margin:12px 0 4px">Hash table (11 spots)</p>`+HT.b.map((c,i)=>`<div class="hb"><b>${i}</b> ${c.length?c.map(e=>esc(e[0])).join(" &rarr; "):"<span class='mute'>empty</span>"}</div>`).join("")}
+function rPax(){const id=myReq(),r=id&&S.reqs.find(x=>x.id==id);$("paxForm").style.display=r?"none":"block";const p=$("paxStatus");p.style.display=r?"block":"none";if(!r)return;
+const nb=`<button class="btn alt wide" style="margin-top:14px" onclick="newReq()">Request another tricycle</button>`,cb=`<button class="btn alt wide" style="margin-top:14px" onclick="cancelMine()">Cancel request</button>`,t=r.trip&&HT.get(r.trip);if(r.st=="Boarded"&&cdFor!=r.id){cdFor=r.id;cdEnd=Date.now()+20000}
+p.innerHTML=r.st=="Waiting"?`<h2>No driver is free right now</h2><p>Request <b>${r.id}</b>. The next driver will be assigned automatically.</p>${cb}`
+:r.st=="Assigned"?`<h2>Your driver is ready</h2><div class="big">${esc(r.driver)}</div><p>Tricycle body no. <b>${esc(D(r.driver).body)}</b></p><button class="btn wide" style="margin-top:14px" onclick="mkTrip(myReq())">I'm boarding</button>${cb}`
+:r.st=="Boarded"&&t?`<h2>Enjoy your ride</h2><p class="mute">Your trip reference</p><div class="big">${esc(t.trip)}</div><p>Driver ${esc(t.driver)}, body no. ${esc(t.body)}</p><p class="mute">Keep this number. Use it if you leave something behind.</p><button class="btn wide" onclick="printReceipt('${t.trip}')">Print receipt</button><p class="mute" style="margin-bottom:0">Back to a new request in <b id="cd">20</b> seconds</p>${nb}`:`<h2>Request cancelled</h2>${nb}`}
+function rDrv(){const sel=$("dsel"),ids=Object.keys(S.drivers).sort(),key=ids.join();
+if(sel.dataset.k!==key){const cur=sel.value;sel.dataset.k=key;sel.innerHTML=ids.map(x=>`<option>${esc(x)}</option>`).join("");if(ids.includes(cur))sel.value=cur}
+if(!ids.length){$("drvInfo").innerHTML=empty("No drivers yet. Ask the operator to add you.");return}
+const id=sel.value,pos=Q.list().indexOf(id)+1,asg=S.reqs.find(r=>r.st=="Assigned"&&r.driver==id),act=S.trips.filter(t=>t.driver==id&&t.st=="Active");
+$("drvInfo").innerHTML=`<div class="card ${pos==1?"next":""}"><h2>Your turn</h2>${pos?`<div class="big">#${pos}</div><p>${pos==1?"You are next in line.":"in line at the terminal"}</p>`:"<p>You are not in the queue.</p>"}</div>
+${asg?`<div class="card next"><h2>Passenger coming</h2><div class="big">${esc(asg.name)}</div><p>Request ${asg.id}</p></div>`:""}
+${act.length?`<div class="card"><h2>On board</h2>${act.map(t=>{const p=S.reqs.find(r=>r.trip==t.trip);return `<div class="row"><span>${esc(p?p.name:"Walk-in passenger")}<br><small>${esc(t.trip)}</small></span></div>`}).join("")}</div>`:""}
+<div class="bar">${act.length?`<button class="btn wide" onclick="drvDone()">Trip done, rejoin queue</button>`:!pos?`<button class="btn wide" onclick="drvJoin()">Join the queue</button>`:""}<button class="btn alt wide" onclick="toggleDuty('${id}')">${D(id).on?"Go off duty":"Back on duty"}</button></div>`}
+function rRep(){const d=$("rdate");if(!d.value)d.value=today();$("repbody").innerHTML=reportHTML(d.value)}
+function render(){({operator:rOp,passenger:rPax,driver:rDrv,report:rRep})[role]?.();if(role=="operator")pui()}
+
+/* ---- storage: this device, plus shared database when the viewer has it ---- */
+try{const raw=localStorage.getItem("toda");if(raw)S=JSON.parse(raw)}catch(e){}
+build();show("home");
+addEventListener("storage",e=>{if(e.key=="toda"&&e.newValue){S=JSON.parse(e.newValue);build();render()}});
+(async()=>{try{const db=await claude.use("db");if(!db)return;dbDoc=db.doc("toda/state");
+dbDoc.onSnapshot(s=>{if(!s.exists)return;const d=s.data();if(d&&d.json&&d.v!==S.v){S=JSON.parse(d.json);build();render()}},()=>{})}catch(e){}})();
+</script></body></html>
